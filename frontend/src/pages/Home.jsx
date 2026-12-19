@@ -32,6 +32,7 @@ import {
   UserCircle2,
 } from 'lucide-react';
 import { FRONTEND_CONFIG } from '../config.js';
+import BillBuddyLogo from '../components/BillBuddyLogo.jsx';
 import { signInWithGoogle, signOutUser } from '../firebase.js';
 import { logClientCall, logClientError } from '../logger.js';
 
@@ -86,10 +87,10 @@ function renderStepIconTile(iconKey) {
 }
 
 /**
- * Home screen component presenting the tagline, Google Sign-In, primary CTA,
- * and the four-step BillBuddy AI workflow.
+ * Home screen component presenting the centered BillBuddy AI brand lockup,
+ * Google Sign-In, concise hero CTA, and the four-step BillBuddy AI workflow.
  *
- * @param {{ user: import('firebase/auth').User | null, authReady: boolean, onNavigateUpload: () => void }} props
+ * @param {{ user: import('firebase/auth').User | null, authReady: boolean, onNavigateUpload: () => void, onNavigatePassports: () => void }} props
  * @returns {React.ReactElement}
  */
 export default function Home({ user, authReady, onNavigateUpload, onNavigatePassports }) {
@@ -132,29 +133,26 @@ export default function Home({ user, authReady, onNavigateUpload, onNavigatePass
 
   return (
     <div className="min-h-screen w-full bg-[#F5F7FA] text-[#0F172A] flex flex-col">
-      {/* Clean Top Bar */}
+      {/* Clean Centered Brand Header */}
       <header className="w-full bg-white border-b border-[#E2E8F0]">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-[#1D4ED8] text-white flex items-center justify-center shrink-0 shadow-xs">
-              <ShieldCheck className="w-5 h-5" strokeWidth={2.2} aria-hidden="true" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="font-headline text-[16px] font-bold leading-tight text-[#0F172A] truncate">
-                {FRONTEND_CONFIG.appName}
-              </h1>
-              <p className="text-[12px] leading-tight text-[#64748B] truncate">
-                {FRONTEND_CONFIG.subtitle}
-              </p>
-            </div>
+        <div className="max-w-3xl mx-auto px-3 sm:px-6 py-3.5 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          {/* Left balancing spacer so logo + BillBuddy AI sit dead center */}
+          <div aria-hidden="true" />
+
+          {/* Centered App Logo & Bold Wordmark */}
+          <div className="justify-self-center flex items-center gap-2.5 min-w-0">
+            <BillBuddyLogo className="w-9 h-9 sm:w-10 sm:h-10" />
+            <h1 className="font-display text-[21px] sm:text-[26px] font-extrabold leading-none tracking-[-0.03em] text-[#0F172A] whitespace-nowrap select-none">
+              BillBuddy <span className="text-[#1D4ED8]">AI</span>
+            </h1>
           </div>
 
           {/* Auth Controls */}
-          <div className="shrink-0">
+          <div className="justify-self-end shrink-0">
             {!authReady ? (
               <span className="text-[12px] text-[#64748B]">Loading...</span>
             ) : user ? (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <div
                   className="w-8 h-8 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] flex items-center justify-center text-[12px] font-bold shrink-0"
                   title={user.displayName || user.email || 'Signed-in user'}
@@ -162,18 +160,15 @@ export default function Home({ user, authReady, onNavigateUpload, onNavigatePass
                 >
                   {getUserInitials(user)}
                 </div>
-                <span className="hidden sm:inline text-[13px] font-medium text-[#0F172A] max-w-[140px] truncate">
-                  {user.displayName || user.email}
-                </span>
                 <button
                   type="button"
                   onClick={handleSignOut}
                   disabled={authBusy}
                   aria-label="Sign out"
-                  className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl text-[12px] font-semibold text-[#475569] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors whitespace-nowrap disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[12px] font-semibold text-[#475569] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors whitespace-nowrap disabled:opacity-50"
                 >
                   <LogOut className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
-                  <span>Sign Out</span>
+                  <span className="hidden sm:inline">Sign Out</span>
                 </button>
               </div>
             ) : (
@@ -181,7 +176,7 @@ export default function Home({ user, authReady, onNavigateUpload, onNavigatePass
                 type="button"
                 onClick={handleSignIn}
                 disabled={authBusy}
-                className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-white text-[#0F172A] border border-[#CBD5E1] text-[12px] font-semibold hover:bg-[#F8FAFC] transition-colors whitespace-nowrap disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 min-h-[38px] px-3 sm:px-3.5 py-1.5 rounded-xl bg-white text-[#0F172A] border border-[#CBD5E1] text-[12px] font-semibold hover:bg-[#F8FAFC] transition-colors whitespace-nowrap disabled:opacity-50"
               >
                 <UserCircle2 className="w-4 h-4 text-[#1D4ED8]" strokeWidth={2} aria-hidden="true" />
                 <span>{authBusy ? 'Signing in...' : 'Sign in'}</span>
@@ -214,17 +209,17 @@ export default function Home({ user, authReady, onNavigateUpload, onNavigatePass
         )}
 
         {/* Friendly Hero Card */}
-        <section className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 flex flex-col gap-4 shadow-2xs">
-          <div className="flex flex-col gap-1.5">
-            <h2 className="font-display text-[24px] sm:text-[30px] font-bold leading-[1.2] tracking-[-0.02em] text-[#0F172A] text-balance">
+        <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 flex flex-col items-center text-center gap-4 shadow-2xs">
+          <div className="flex flex-col items-center gap-1.5 max-w-md">
+            <h2 className="font-display text-[24px] sm:text-[32px] font-extrabold leading-[1.15] tracking-[-0.025em] text-[#0F172A] text-balance">
               {FRONTEND_CONFIG.tagline}
             </h2>
-            <p className="text-[14px] text-[#475569]">
+            <p className="text-[14px] sm:text-[15px] font-medium text-[#475569]">
               {FRONTEND_CONFIG.heroHint}
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 pt-1 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => {
@@ -305,7 +300,7 @@ export default function Home({ user, authReady, onNavigateUpload, onNavigatePass
       {/* Minimal Footer */}
       <footer className="w-full border-t border-[#E2E8F0] bg-white">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2 text-[11px] text-[#64748B]">
-          <span className="truncate">{FRONTEND_CONFIG.fullProductName}</span>
+          <span className="truncate font-semibold text-[#475569]">{FRONTEND_CONFIG.appName}</span>
           <span className="truncate">Service centre decides final claim</span>
         </div>
       </footer>

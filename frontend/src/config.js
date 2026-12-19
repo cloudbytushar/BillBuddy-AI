@@ -23,8 +23,8 @@ export const FRONTEND_CONFIG = {
   fullProductName: 'BillBuddy AI: Scan to Claim',
   subtitle: 'Scan to Claim · ClaimCraft',
   teamName: 'ClaimCraft',
-  tagline: 'A Digital Warranty Passport for every product you register.',
-  heroHint: 'Snap your bill, save warranty proof, and draft claims in seconds.',
+  tagline: 'Your Digital Warranty Passport.',
+  heroHint: 'Snap a bill. Save proof. Claim fast.',
   version: 'v1.0',
 
   apiBasePath: '/api',
