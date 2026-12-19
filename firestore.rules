@@ -1,0 +1,303 @@
+rules_version = '2';
+
+// =============================================================================
+// BillBuddy AI: Scan to Claim — Hardened Firestore Security Rules
+// =============================================================================
+// Feature Overview:
+//   Enforces strict owner-only access control and schema validation across all
+//   BillBuddy AI Firestore collections:
+//     - /passports/{passportId}
+//     - /passports/{passportId}/files/{fileId}
+//     - /passports/{passportId}/claims/{claimId}
+//     - /serials/{serialKey}
+//
+// Security Pillars Enforced:
+//   1. Global default-deny catch-all rule (`allow read, write: if false;`).
+//   2. Owner-only reads, list queries (enforcing resource.data.ownerUid == uid),
+//      writes, and subcollection Master Gate lookups via parent passport owner.
+//   3. Strict field allowlists (`hasAll` + `hasOnly`), string length bounds,
+//      ISO date patterns, bounded array limits, and immutable `ownerUid`/`createdAt`.
+//   4. Verified Google user requirement (`request.auth.token.email_verified == true`)
+//      and server-timestamp enforcement (`createdAt == request.time`).
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Security Primitives
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isNullableString(val, maxLen) {
+      return val == null || (val is string && val.size() <= maxLen);
+    }
+
+    function isNullableIsoDate(val) {
+      return val == null || (val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$'));
+    }
+
+    function isNullableNonNegInt(val) {
+      return val == null || (val is int && val >= 0 && val <= 1200);
+    }
+
+    function isPassportOwner(passportId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/passports/$(passportId)) &&
+        get(/databases/$(database)/documents/passports/$(passportId)).data.ownerUid == request.auth.uid;
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // -------------------------------------------------------------------------
+    function isValidPassport(data) {
+      return data.keys().hasAll(['ownerUid', 'claimStatus', 'createdAt']) &&
+        data.keys().hasOnly([
+          'ownerUid',
+          'productName',
+          'brand',
+          'modelNumber',
+          'serialNumber',
+          'serialFromPhoto',
+          'sellerName',
+          'invoiceNumber',
+          'purchaseDate',
+          'warrantyMonths',
+          'returnDays',
+          'warrantyText',
+          'warrantyTextSource',
+          'clauses',
+          'warrantyExpiry',
+          'returnBy',
+          'duplicateSerial',
+          'serialMismatch',
+          'uncertainFields',
+          'claimStatus',
+          'createdAt'
+        ]) &&
+        data.ownerUid is string &&
+        data.ownerUid.size() <= 128 &&
+        data.ownerUid == request.auth.uid &&
+        (!('productName' in data) || isNullableString(data.productName, 250)) &&
+        (!('brand' in data) || isNullableString(data.brand, 120)) &&
+        (!('modelNumber' in data) || isNullableString(data.modelNumber, 120)) &&
+        (!('serialNumber' in data) || isNullableString(data.serialNumber, 120)) &&
+        (!('serialFromPhoto' in data) || isNullableString(data.serialFromPhoto, 120)) &&
+        (!('sellerName' in data) || isNullableString(data.sellerName, 200)) &&
+        (!('invoiceNumber' in data) || isNullableString(data.invoiceNumber, 120)) &&
+        (!('purchaseDate' in data) || isNullableIsoDate(data.purchaseDate)) &&
+        (!('warrantyMonths' in data) || isNullableNonNegInt(data.warrantyMonths)) &&
+        (!('returnDays' in data) || isNullableNonNegInt(data.returnDays)) &&
+        (!('warrantyText' in data) || isNullableString(data.warrantyText, 100000)) &&
+        (!('warrantyTextSource' in data) || data.warrantyTextSource in ['pdf_text', 'transcribed', 'none']) &&
+        (!('clauses' in data) || (
+          data.clauses is list &&
+          data.clauses.size() <= 60 &&
+          (data.clauses.size() == 0 || data.clauses[0] is map)
+        )) &&
+        (!('warrantyExpiry' in data) || isNullableIsoDate(data.warrantyExpiry)) &&
+        (!('returnBy' in data) || isNullableIsoDate(data.returnBy)) &&
+        (!('duplicateSerial' in data) || data.duplicateSerial is bool) &&
+        (!('serialMismatch' in data) || data.serialMismatch is bool) &&
+        (!('uncertainFields' in data) || (
+          data.uncertainFields is list &&
+          data.uncertainFields.size() <= 20 &&
+          (data.uncertainFields.size() == 0 || data.uncertainFields[0] is string)
+        )) &&
+        data.claimStatus in ['none', 'drafted', 'sent'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPassportFile(data) {
+      return data.keys().hasAll(['kind', 'mimeType', 'dataUrl', 'createdAt']) &&
+        data.keys().hasOnly(['kind', 'mimeType', 'fileName', 'dataUrl', 'createdAt']) &&
+        data.kind in ['bill', 'warranty', 'serialPhoto'] &&
+        data.mimeType is string &&
+        data.mimeType.size() >= 1 &&
+        data.mimeType.size() <= 64 &&
+        (!('fileName' in data) || isNullableString(data.fileName, 255)) &&
+        data.dataUrl is string &&
+        data.dataUrl.size() >= 1 &&
+        data.dataUrl.size() <= 820000 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidClaimDraft(data) {
+      return data.keys().hasAll(['verdict', 'reason', 'subject', 'body', 'createdAt']) &&
+        data.keys().hasOnly(['verdict', 'reason', 'quotes', 'subject', 'body', 'createdAt']) &&
+        data.verdict in ['Potentially covered', 'Likely excluded', 'Cannot tell'] &&
+        data.reason is string &&
+        data.reason.size() >= 1 &&
+        data.reason.size() <= 4000 &&
+        (!('quotes' in data) || (
+          data.quotes is list &&
+          data.quotes.size() <= 30 &&
+          (data.quotes.size() == 0 || data.quotes[0] is map || data.quotes[0] is string)
+        )) &&
+        data.subject is string &&
+        data.subject.size() >= 1 &&
+        data.subject.size() <= 300 &&
+        data.body is string &&
+        data.body.size() >= 1 &&
+        data.body.size() <= 10000 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSerialRegistry(data) {
+      return data.keys().hasAll(['ownerUid', 'createdAt']) &&
+        data.keys().hasOnly(['ownerUid', 'createdAt']) &&
+        data.ownerUid is string &&
+        data.ownerUid.size() <= 128 &&
+        data.ownerUid == request.auth.uid &&
+        data.createdAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /passports/{passportId}
+    // -------------------------------------------------------------------------
+    match /passports/{passportId} {
+      allow get: if isSignedIn() && isValidId(passportId) && existing().ownerUid == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerUid == request.auth.uid;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(passportId) &&
+        isValidPassport(incoming()) &&
+        incoming().createdAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(passportId) &&
+        isValidPassport(incoming()) &&
+        existing().ownerUid == request.auth.uid &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          // Action 1: Update claim status progression
+          (
+            existing().claimStatus != 'sent' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['claimStatus'])
+          ) ||
+          // Action 2: Owner updates confirmed editable product fields
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'productName',
+            'brand',
+            'modelNumber',
+            'serialNumber',
+            'serialFromPhoto',
+            'sellerName',
+            'invoiceNumber',
+            'purchaseDate',
+            'warrantyMonths',
+            'returnDays',
+            'warrantyExpiry',
+            'returnBy',
+            'serialMismatch',
+            'uncertainFields'
+          ])
+        );
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(passportId) &&
+        existing().ownerUid == request.auth.uid;
+
+      // Subcollection: /passports/{passportId}/files/{fileId}
+      match /files/{fileId} {
+        allow get: if isSignedIn() &&
+          isValidId(passportId) &&
+          isValidId(fileId) &&
+          isPassportOwner(passportId);
+
+        allow list: if isSignedIn() &&
+          isValidId(passportId) &&
+          isPassportOwner(passportId);
+
+        allow create: if isVerifiedUser() &&
+          isValidId(passportId) &&
+          isValidId(fileId) &&
+          isValidPassportFile(incoming()) &&
+          incoming().createdAt == request.time &&
+          isPassportOwner(passportId);
+
+        allow update: if false;
+
+        allow delete: if isVerifiedUser() &&
+          isValidId(passportId) &&
+          isValidId(fileId) &&
+          isPassportOwner(passportId);
+      }
+
+      // Subcollection: /passports/{passportId}/claims/{claimId}
+      match /claims/{claimId} {
+        allow get: if isSignedIn() &&
+          isValidId(passportId) &&
+          isValidId(claimId) &&
+          isPassportOwner(passportId);
+
+        allow list: if isSignedIn() &&
+          isValidId(passportId) &&
+          isPassportOwner(passportId);
+
+        allow create: if isVerifiedUser() &&
+          isValidId(passportId) &&
+          isValidId(claimId) &&
+          isValidClaimDraft(incoming()) &&
+          incoming().createdAt == request.time &&
+          isPassportOwner(passportId);
+
+        allow update: if isVerifiedUser() &&
+          isValidId(passportId) &&
+          isValidId(claimId) &&
+          isValidClaimDraft(incoming()) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['subject', 'body']) &&
+          isPassportOwner(passportId);
+
+        allow delete: if isVerifiedUser() &&
+          isValidId(passportId) &&
+          isValidId(claimId) &&
+          isPassportOwner(passportId);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /serials/{serialKey}
+    // Single-doc duplicate check by normalized brand_serial; never listable.
+    // -------------------------------------------------------------------------
+    match /serials/{serialKey} {
+      allow get: if isVerifiedUser() && isValidId(serialKey);
+      allow list: if false;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(serialKey) &&
+        isValidSerialRegistry(incoming()) &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(serialKey) &&
+        existing().ownerUid == request.auth.uid;
+    }
+  }
+}

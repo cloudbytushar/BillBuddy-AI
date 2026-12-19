@@ -1,0 +1,210 @@
+{
+  "entities": {
+    "WarrantyClause": {
+      "title": "WarrantyClause",
+      "description": "A verbatim warranty clause extracted from the warranty document or receipt.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["covered", "excluded", "condition"],
+          "description": "Classification of the warranty clause."
+        },
+        "quote": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Verbatim quote from the warranty text."
+        },
+        "section": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional section number or heading reference."
+        }
+      },
+      "required": ["type", "quote"]
+    },
+    "Passport": {
+      "title": "Passport",
+      "description": "Digital Warranty Passport for a registered product (saved in Step 2).",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the passport owner."
+        },
+        "productName": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "brand": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "modelNumber": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "serialNumber": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "serialFromPhoto": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "sellerName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "invoiceNumber": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "purchaseDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "warrantyMonths": {
+          "type": "integer"
+        },
+        "returnDays": {
+          "type": "integer"
+        },
+        "warrantyText": {
+          "type": "string",
+          "maxLength": 100000
+        },
+        "warrantyTextSource": {
+          "type": "string",
+          "enum": ["pdf_text", "transcribed", "none"]
+        },
+        "clauses": {
+          "type": "array"
+        },
+        "warrantyExpiry": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "returnBy": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "duplicateSerial": {
+          "type": "boolean"
+        },
+        "serialMismatch": {
+          "type": "boolean"
+        },
+        "uncertainFields": {
+          "type": "array"
+        },
+        "claimStatus": {
+          "type": "string",
+          "enum": ["none", "drafted", "sent"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerUid", "claimStatus", "createdAt"]
+    },
+    "PassportFile": {
+      "title": "PassportFile",
+      "description": "Compressed document photo under 600 KB stored under a passport.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["bill", "warranty", "serialPhoto"]
+        },
+        "mimeType": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "fileName": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "dataUrl": {
+          "type": "string",
+          "maxLength": 820000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["kind", "mimeType", "dataUrl", "createdAt"]
+    },
+    "ClaimDraft": {
+      "title": "ClaimDraft",
+      "description": "Fault assessment verdict and editable claim email draft.",
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": ["Potentially covered", "Likely excluded", "Cannot tell"]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "quotes": {
+          "type": "array"
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["verdict", "reason", "subject", "body", "createdAt"]
+    },
+    "SerialRegistry": {
+      "title": "SerialRegistry",
+      "description": "Normalized brand + serial ownership registry for duplicate detection.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/passports/{passportId}": {
+      "schema": { "$ref": "#/entities/Passport" },
+      "description": "User-owned Digital Warranty Passports keyed by random QR token ID."
+    },
+    "/passports/{passportId}/files/{fileId}": {
+      "schema": { "$ref": "#/entities/PassportFile" },
+      "description": "Compressed attachment photos under 600 KB belonging to a passport."
+    },
+    "/passports/{passportId}/claims/{claimId}": {
+      "schema": { "$ref": "#/entities/ClaimDraft" },
+      "description": "Fault assessments and claim drafts linked to a passport."
+    },
+    "/serials/{serialKey}": {
+      "schema": { "$ref": "#/entities/SerialRegistry" },
+      "description": "Normalized brand_serial uniqueness tracker."
+    }
+  }
+}

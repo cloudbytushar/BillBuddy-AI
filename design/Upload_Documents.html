@@ -1,0 +1,327 @@
+<!-- Upload Documents --><!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Documents — BillBuddy AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#1D4ED8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DBEAFE',
+        'light-on-primary-container': '#1E3A8A',
+        'light-secondary': '#475569',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E2E8F0',
+        'light-on-secondary-container': '#1E293B',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#7F1D1D',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-surface-container-highest': '#94A3B8',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#0F172A',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#93C5FD',
+        'dark-primary': '#93C5FD',
+        'dark-on-primary': '#1E3A8A',
+        'dark-primary-container': '#1E40AF',
+        'dark-on-primary-container': '#DBEAFE',
+        'dark-secondary': '#94A3B8',
+        'dark-on-secondary': '#0F172A',
+        'dark-secondary-container': '#334155',
+        'dark-on-secondary-container': '#E2E8F0',
+        'dark-error': '#FCA5A5',
+        'dark-on-error': '#7F1D1D',
+        'dark-error-container': '#991B1B',
+        'dark-on-error-container': '#FEE2E2',
+        'dark-background': '#0F172A',
+        'dark-on-background': '#F8FAFC',
+        'dark-surface': '#0F172A',
+        'dark-surface-dim': '#020617',
+        'dark-surface-bright': '#1E293B',
+        'dark-surface-container-lowest': '#020617',
+        'dark-surface-container-low': '#1E293B',
+        'dark-surface-container': '#334155',
+        'dark-surface-container-high': '#475569',
+        'dark-surface-container-highest': '#64748B',
+        'dark-on-surface': '#F8FAFC',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#334155',
+        'dark-inverse-surface': '#F8FAFC',
+        'dark-inverse-on-surface': '#0F172A',
+        'dark-inverse-primary': '#1D4ED8',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen w-full max-w-md mx-auto bg-light-surface flex flex-col">
+    <!-- Top Navigation Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../home/Home.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Home" class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+        </a>
+        <div>
+          <h1 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Upload Documents</h1>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Step 1 of 4 · Capture</p>
+        </div>
+      </div>
+      <!-- Compact state switcher for inspecting loading/error states -->
+      <div class="flex items-center gap-gutter-xs">
+        <button type="button" onclick="setUploadState('idle')" class="px-gutter-sm py-gutter-xs rounded text-label-sm bg-light-surface-container-low text-light-on-surface-variant hover:text-light-on-surface">
+          <span data-design-text-token="label-sm">Ready</span>
+        </button>
+        <button type="button" onclick="setUploadState('error')" class="px-gutter-sm py-gutter-xs rounded text-label-sm bg-light-surface-container-low text-light-on-surface-variant hover:text-light-on-surface">
+          <span data-design-text-token="label-sm">Error</span>
+        </button>
+      </div>
+    </header>
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
+      <!-- Error Banner State (hidden by default, shown on error) -->
+      <div id="upload-error-banner" role="region" aria-label="Extraction error banner" data-component-id="banner-with-action" data-component-type="banner" data-component-variant="with-action" class="hidden items-start justify-between gap-gutter-md p-gutter-lg rounded-md bg-light-error-container text-light-on-error-container border border-light-error">
+        <div class="flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">error</span>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-title text-title-md" data-design-text-token="title-md">Extraction failed</h2>
+            <p class="font-body text-body-sm" data-design-text-token="body-sm">Could not read the uploaded invoice. Please check image clarity and try again.</p>
+          </div>
+        </div>
+        <button type="button" onclick="setUploadState('loading')" class="shrink-0 min-h-[36px] px-gutter-md py-gutter-xs rounded bg-light-error text-light-on-error font-label text-label-md hover:opacity-90">
+          <span data-design-text-token="label-md">Retry</span>
+        </button>
+      </div>
+      <!-- Loading State Banner (hidden by default) -->
+      <div id="upload-loading-banner" role="status" data-component-id="banner-info" data-component-type="banner" data-component-variant="info" class="hidden items-center gap-gutter-md p-gutter-lg rounded-md bg-light-primary-container text-light-on-primary-container border border-light-primary">
+        <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">hourglass_top</span>
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-title text-title-md" data-design-text-token="title-md">Analyzing documents with Gemini...</h2>
+          <p class="font-body text-body-sm" data-design-text-token="body-sm">Extracting product details, dates, and warranty clauses.</p>
+        </div>
+      </div>
+      <!-- Dropzone 1: Purchase Bill / Invoice (Required) - File Added State -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">receipt_long</span>
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Purchase Bill / Invoice</h2>
+          </div>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Required</span>
+        </header>
+        <!-- Added File Preview -->
+        <div id="bill-preview" class="flex items-center justify-between gap-gutter-md p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBJg78s6rkL7d2x6Fq5CEU0dEKlbcOFEAYMFoz-JfpYctDl4-iX3HBsAgw1uzm9TV2AlMV95UqnBWzuJ9PqIMH-ryFR-xgFtsJ6DD6BvphQMzaTyElYaIZ0MK8b69YrQehgYI8ZtKyRojIuqHfAZvd3iVJ9iuoCTGhwMO7vYiNASmmhAP07Q3SBQ0RqqpTc-J1f_y953vClVnGl1pb9va5fsuq3SepxD3IV1lPi-6T4JEbyXvstzOKw" alt="Uploaded purchase invoice thumbnail" class="w-12 h-14 object-cover rounded-sm border border-light-outline-variant shrink-0">
+            <div class="min-w-0">
+              <p class="font-label text-label-md text-light-on-surface truncate" data-design-text-token="label-md">bestbuy_invoice_8841.jpg</p>
+              <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1.4 MB · Ready</p>
+            </div>
+          </div>
+          <button type="button" onclick="toggleBillFile(false)" aria-label="Remove Purchase Bill" class="inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-variant hover:text-light-error hover:bg-light-error-container transition-colors duration-state-change ease-state-change shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+          </button>
+        </div>
+        <!-- Empty Dropzone Controls (shown if removed) -->
+        <div id="bill-empty" class="hidden flex-col gap-gutter-sm">
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Upload a clear photo or PDF of your purchase receipt (Images &amp; PDF, max 4 MB).</p>
+          <footer class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" onclick="toggleBillFile(true)" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+              <span data-design-text-token="label-md">Camera Capture</span>
+            </button>
+            <button type="button" onclick="toggleBillFile(true)" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
+              <span data-design-text-token="label-md">Choose File</span>
+            </button>
+          </footer>
+        </div>
+      </article>
+      <!-- Dropzone 2: Warranty Document (Optional) -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">description</span>
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Warranty Document</h2>
+          </div>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Optional</span>
+        </header>
+        <p class="font-body text-body-sm text-light-on-surface-variant text-balance" data-design-text-token="body-sm">
+          Image or PDF of the warranty card or policy terms (max 4 MB).
+        </p>
+        <footer class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+            <span data-design-text-token="label-md">Camera Capture</span>
+          </button>
+          <button type="button" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
+            <span data-design-text-token="label-md">Choose File</span>
+          </button>
+        </footer>
+      </article>
+      <!-- Dropzone 3: Serial Number Photo (Optional) -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">qr_code_scanner</span>
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Serial Number Photo</h2>
+          </div>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Optional</span>
+        </header>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+          Photo of the physical product label or sticker to cross-check serial numbers.
+        </p>
+        <footer class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+            <span data-design-text-token="label-md">Camera Capture</span>
+          </button>
+          <button type="button" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
+            <span data-design-text-token="label-md">Choose File</span>
+          </button>
+        </footer>
+      </article>
+      <!-- Inline Helper Note -->
+      <div class="flex items-start gap-gutter-sm px-gutter-xs">
+        <span class="material-symbols-outlined text-title-md text-light-outline shrink-0" aria-hidden="true">compress</span>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+          Images are compressed automatically in your browser. Max 4 MB per file.
+        </p>
+      </div>
+      <!-- Primary CTA -->
+      <div class="pt-gutter-sm flex flex-col gap-gutter-sm">
+        <a href="../review-extraction/ReviewExtractionResult.html" id="extract-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-lg py-gutter-md rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 active:opacity-80 transition-opacity duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+          <span id="extract-btn-label" data-design-text-token="label-lg">Extract Details</span>
+        </a>
+      </div>
+    </main>
+  </div>
+  <script>
+    function toggleBillFile(hasFile) {
+      var preview = document.getElementById('bill-preview');
+      var empty = document.getElementById('bill-empty');
+      if (hasFile) {
+        preview.classList.remove('hidden');
+        preview.classList.add('flex');
+        empty.classList.add('hidden');
+        empty.classList.remove('flex');
+      } else {
+        preview.classList.add('hidden');
+        preview.classList.remove('flex');
+        empty.classList.remove('hidden');
+        empty.classList.add('flex');
+      }
+    }
+    function setUploadState(state) {
+      var err = document.getElementById('upload-error-banner');
+      var load = document.getElementById('upload-loading-banner');
+      var btnLabel = document.getElementById('extract-btn-label');
+      err.classList.add('hidden');
+      err.classList.remove('flex');
+      load.classList.add('hidden');
+      load.classList.remove('flex');
+      if (state === 'error') {
+        err.classList.remove('hidden');
+        err.classList.add('flex');
+        btnLabel.textContent = 'Extract Details';
+      } else if (state === 'loading') {
+        load.classList.remove('hidden');
+        load.classList.add('flex');
+        btnLabel.textContent = 'Analyzing documents with Gemini...';
+      } else {
+        btnLabel.textContent = 'Extract Details';
+      }
+    }
+  </script>
+
+</body></html>

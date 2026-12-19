@@ -1,0 +1,6 @@
+{
+  "name": "BillBuddy AI: Scan to Claim",
+  "description": "A Digital Warranty Passport for every product you register. Capture bills, warranty documents, and serial photos with Gemini AI extraction.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,330 @@
+<!-- Review & Extraction Result --><!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review &amp; Extraction Result — BillBuddy AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#1D4ED8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DBEAFE',
+        'light-on-primary-container': '#1E3A8A',
+        'light-secondary': '#475569',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E2E8F0',
+        'light-on-secondary-container': '#1E293B',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#7F1D1D',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-surface-container-highest': '#94A3B8',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#0F172A',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#93C5FD',
+        'dark-primary': '#93C5FD',
+        'dark-on-primary': '#1E3A8A',
+        'dark-primary-container': '#1E40AF',
+        'dark-on-primary-container': '#DBEAFE',
+        'dark-secondary': '#94A3B8',
+        'dark-on-secondary': '#0F172A',
+        'dark-secondary-container': '#334155',
+        'dark-on-secondary-container': '#E2E8F0',
+        'dark-error': '#FCA5A5',
+        'dark-on-error': '#7F1D1D',
+        'dark-error-container': '#991B1B',
+        'dark-on-error-container': '#FEE2E2',
+        'dark-background': '#0F172A',
+        'dark-on-background': '#F8FAFC',
+        'dark-surface': '#0F172A',
+        'dark-surface-dim': '#020617',
+        'dark-surface-bright': '#1E293B',
+        'dark-surface-container-lowest': '#020617',
+        'dark-surface-container-low': '#1E293B',
+        'dark-surface-container': '#334155',
+        'dark-surface-container-high': '#475569',
+        'dark-surface-container-highest': '#64748B',
+        'dark-on-surface': '#F8FAFC',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#334155',
+        'dark-inverse-surface': '#F8FAFC',
+        'dark-inverse-on-surface': '#0F172A',
+        'dark-inverse-primary': '#1D4ED8',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen w-full max-w-md mx-auto bg-light-surface flex flex-col">
+    <!-- Top Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center gap-gutter-sm">
+      <a href="../upload/Upload.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Upload" class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <div>
+        <h1 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Review &amp; Extraction Result</h1>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Step 2 of 4 · Confirm details</p>
+      </div>
+    </header>
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin py-gutter-lg pb-28 flex flex-col gap-gutter-lg">
+      <!-- Top Summary Bar -->
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md" aria-label="Warranty summary">
+        <div class="flex items-center justify-between gap-gutter-sm flex-wrap">
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-sm">Active — 245 days left</span>
+          </span>
+          <span class="font-mono text-mono-sm text-light-outline" data-design-text-token="mono-sm">12 mo coverage</span>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md pt-gutter-xs border-t border-light-outline-variant">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Warranty Expiry</span>
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">2027-08-21</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Return By</span>
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">2026-09-20</span>
+          </div>
+        </div>
+      </section>
+      <!-- Amber Warning Banner -->
+      <div role="region" aria-label="Uncertain or missing fields warning" data-component-id="banner-warning" data-component-type="banner" data-component-variant="warning" class="flex items-start gap-gutter-md p-gutter-lg rounded-md bg-warning-container text-on-warning-container border border-warning">
+        <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">warning</span>
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-title text-title-md" data-design-text-token="title-md">Uncertain or missing fields</h2>
+          <p class="font-body text-body-sm" data-design-text-token="body-sm">
+            Model Number could not be read and Invoice Number has low confidence. Confirm the amber-highlighted fields below.
+          </p>
+        </div>
+      </div>
+      <!-- Red Alert Banner (Serial Mismatch) -->
+      <div role="region" aria-label="Serial number mismatch alert" data-component-id="banner-error" data-component-type="banner" data-component-variant="error" class="flex items-start gap-gutter-md p-gutter-lg rounded-md bg-light-error-container text-light-on-error-container border border-light-error">
+        <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">error</span>
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-title text-title-md" data-design-text-token="title-md">Serial number mismatch</h2>
+          <p class="font-body text-body-sm" data-design-text-token="body-sm">
+            Bill Serial Number (<span class="font-mono">SN-8841209-XM5</span>) and Photo Serial Number (<span class="font-mono">SN-8841208-XM5</span>) do not match. Verify before creating your passport.
+          </p>
+        </div>
+      </div>
+      <!-- Extracted Fields Form -->
+      <section class="flex flex-col gap-gutter-md" aria-labelledby="extracted-fields-heading">
+        <h2 id="extracted-fields-heading" class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Extracted Fields</h2>
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <!-- Product Name -->
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Product Name</span>
+            <input type="text" value="Sony WH-1000XM5 Wireless Headphones" class="w-full min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </label>
+          <!-- Brand & Model Number -->
+          <div class="grid grid-cols-1 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Brand</span>
+              <input type="text" value="Sony" class="w-full min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+            <!-- Missing / Unknown field with Amber left-border & badge -->
+            <label class="flex flex-col gap-gutter-xs pl-gutter-sm border-l-4 border-warning">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Model Number</span>
+                <span class="px-gutter-xs py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">Missing</span>
+              </div>
+              <input type="text" value="Unknown" class="w-full min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-warning text-body-md italic text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+          </div>
+          <!-- Serial Number (from bill) & Serial from Photo -->
+          <div class="grid grid-cols-1 gap-gutter-md pt-gutter-xs border-t border-light-outline-variant">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Serial Number (from bill)</span>
+              <input type="text" value="SN-8841209-XM5" class="w-full min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+            <label class="flex flex-col gap-gutter-xs pl-gutter-sm border-l-4 border-light-error">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Serial from Photo</span>
+                <span class="px-gutter-xs py-0.5 rounded bg-light-error-container text-light-on-error-container font-label text-label-sm" data-design-text-token="label-sm">Mismatch</span>
+              </div>
+              <input type="text" value="SN-8841208-XM5" class="w-full min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-error font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+          </div>
+          <!-- Seller Name & Invoice Number -->
+          <div class="grid grid-cols-1 gap-gutter-md pt-gutter-xs border-t border-light-outline-variant">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Seller Name</span>
+              <input type="text" value="Best Buy Electronics" class="w-full min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+            <!-- Flagged uncertain field -->
+            <label class="flex flex-col gap-gutter-xs pl-gutter-sm border-l-4 border-warning">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Invoice Number</span>
+                <span class="px-gutter-xs py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">Uncertain</span>
+              </div>
+              <input type="text" value="INV-2026-88412" class="w-full min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-warning font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+          </div>
+          <!-- Purchase Date, Warranty Months, Return Days -->
+          <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant">
+            <label class="col-span-3 sm:col-span-1 flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Purchase Date</span>
+              <input type="text" value="2026-08-21" placeholder="YYYY-MM-DD" class="w-full min-h-[44px] px-gutter-sm py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Warranty Mo.</span>
+              <input type="number" value="12" class="w-full min-h-[44px] px-gutter-sm py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Return Days</span>
+              <input type="number" value="30" class="w-full min-h-[44px] px-gutter-sm py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+          </div>
+        </div>
+      </section>
+      <!-- Warranty Clauses Section -->
+      <section class="flex flex-col gap-gutter-md" aria-labelledby="clauses-heading">
+        <div class="flex items-center justify-between gap-gutter-sm flex-wrap">
+          <h2 id="clauses-heading" class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Warranty Clauses</h2>
+          <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">
+            Warranty text: Extracted from PDF
+          </span>
+        </div>
+        <div class="flex flex-col gap-gutter-md">
+          <!-- Covered Clause -->
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">check_circle</span>
+                Covered
+              </span>
+              <span class="font-mono text-mono-sm text-light-outline" data-design-text-token="mono-sm">Section 2.1</span>
+            </div>
+            <blockquote class="pl-gutter-md border-l-2 border-light-outline-variant font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              "Sony warrants this hardware product against defects in material and workmanship for a period of one (1) year from the original date of retail purchase."
+            </blockquote>
+          </article>
+          <!-- Excluded Clause -->
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">cancel</span>
+                Excluded
+              </span>
+              <span class="font-mono text-mono-sm text-light-outline" data-design-text-token="mono-sm">Section 4.2</span>
+            </div>
+            <blockquote class="pl-gutter-md border-l-2 border-light-outline-variant font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              "This limited warranty does not cover damage caused by liquid immersion, accidental drops, unauthorized repair, or normal wear and tear of ear cushions."
+            </blockquote>
+          </article>
+          <!-- Condition Clause -->
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">info</span>
+                Condition
+              </span>
+              <span class="font-mono text-mono-sm text-light-outline" data-design-text-token="mono-sm">Section 5.4</span>
+            </div>
+            <blockquote class="pl-gutter-md border-l-2 border-light-outline-variant font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              "Proof of purchase showing the date, seller name, and matching product serial number must be presented when requesting warranty service."
+            </blockquote>
+          </article>
+        </div>
+      </section>
+    </main>
+    <!-- Sticky Bottom Action Bar -->
+    <footer class="sticky bottom-0 z-20 bg-light-surface-container-lowest border-t border-light-outline-variant px-page-margin py-gutter-md flex flex-col gap-gutter-sm">
+      <a href="../passport-detail/PassportDetail.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-lg py-gutter-md rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 active:opacity-80 transition-opacity duration-state-change ease-state-change">
+        <span data-design-text-token="label-lg">Confirm &amp; Create Passport</span>
+      </a>
+      <a href="../upload/Upload.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center min-h-[40px] px-gutter-lg py-gutter-xs rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+        <span data-design-text-token="label-md">Back to Upload</span>
+      </a>
+    </footer>
+  </div>
+
+</body></html>

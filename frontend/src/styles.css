@@ -1,0 +1,83 @@
+/**
+ * =============================================================================
+ * BillBuddy AI — Global Styles & Design Tokens (Stitch-Aligned Mobile-First)
+ * =============================================================================
+ * Feature Overview:
+ *   Defines typography families (Archivo, Commissioner, Spline Sans Mono),
+ *   semantic color tokens matching the BillBuddy AI Stitch specifications,
+ *   Material Symbols Outlined sizing, and clean mobile-first responsive rules
+ *   with zero animation libraries or bloated UI frameworks.
+ *
+ * Use Cases:
+ *   1. Visual Fidelity: Reproduces the crisp light-slate canvas (#F8FAFC),
+ *      white surface cards (#FFFFFF), primary cobalt (#1D4ED8), semantic
+ *      success (#15803D), warning (#B45309), and error (#B91C1C) tones.
+ *   2. Accessibility: Ensures high contrast, clear focus-visible outlines,
+ *      tabular numerals for dates and counts, and 44px+ touch targets.
+ * =============================================================================
+ */
+
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Archivo", sans-serif;
+  --font-headline: "Archivo", sans-serif;
+  --font-title: "Archivo", sans-serif;
+  --font-body: "Commissioner", sans-serif;
+  --font-label: "Commissioner", sans-serif;
+  --font-mono: "Spline Sans Mono", monospace;
+
+  --color-light-primary: #1D4ED8;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #DBEAFE;
+  --color-light-on-primary-container: #1E3A8A;
+
+  --color-success: #15803D;
+  --color-on-success: #FFFFFF;
+  --color-success-container: #DCFCE7;
+  --color-on-success-container: #14532D;
+
+  --color-warning: #B45309;
+  --color-on-warning: #FFFFFF;
+  --color-warning-container: #FEF3C7;
+  --color-on-warning-container: #78350F;
+
+  --color-light-error: #B91C1C;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FEE2E2;
+  --color-light-on-error-container: #7F1D1D;
+
+  --color-light-surface: #F8FAFC;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F1F5F9;
+  --color-light-surface-container: #E2E8F0;
+  --color-light-on-surface: #0F172A;
+  --color-light-on-surface-variant: #475569;
+  --color-light-outline: #64748B;
+  --color-light-outline-variant: #CBD5E1;
+}
+
+body {
+  font-family: "Commissioner", sans-serif;
+  background-color: #F8FAFC;
+  color: #0F172A;
+  margin: 0;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+:focus-visible {
+  outline: 2px solid #1D4ED8;
+  outline-offset: 2px;
+}

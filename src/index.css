@@ -1,0 +1,12 @@
+/**
+ * =============================================================================
+ * BillBuddy AI — Root Stylesheet Bridge
+ * =============================================================================
+ * Feature Overview:
+ *   Imports the canonical Tailwind CSS v4 tokens and typography rules from
+ *   `/frontend/src/styles.css` so root AI Studio builds match standalone
+ *   `/frontend` Docker builds identically.
+ * =============================================================================
+ */
+
+@import "../frontend/src/styles.css";

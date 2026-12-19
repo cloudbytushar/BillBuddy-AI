@@ -1,0 +1,24 @@
+# Dependencies & caches
+node_modules
+frontend/node_modules
+**/__pycache__
+*.pyc
+.pytest_cache
+.venv
+venv
+
+# Local build outputs
+dist
+frontend/dist
+
+# Environment & secrets (never bake secrets into Docker images)
+.env
+backend/.env
+frontend/.env
+*.local
+
+# Editor, VCS & design artifacts
+.git
+.gitignore
+design
+app
