@@ -1,96 +1,89 @@
 /**
  * =============================================================================
- * BillBuddy AI — Home Screen (Step 1)
+ * BillBuddy AI — Home Screen (Restyled to Reference Design)
  * =============================================================================
  * Feature Overview:
- *   Renders a clean, consumer-friendly mobile-first Home screen for BillBuddy
- *   AI: Scan to Claim (Team ClaimCraft). Uses crisp, friendly icon tiles and
- *   short plain-language labels inspired by modern consumer shopping apps,
- *   while preserving the exact tagline, Google Sign-In, primary Scan & Upload
- *   CTA, and the four-step user workflow.
+ *   Presents the BillBuddy AI landing experience matching the reference
+ *   screenshots: global navigation bar, split hero ("Scan the bill. Keep the
+ *   warranty.") with vector passport illustration, three centered trust pills,
+ *   and the 4-step pastel "How it works" workflow with numbered gradient
+ *   badges. Preserves all existing Firebase Auth and navigation logic.
  *
  * Use Cases:
- *   1. Instant Clarity: Shows the 4 Scan-to-Claim steps in scannable icon
- *      cards without dense technical copy.
- *   2. Google Authentication: Lets owners sign in with Google via Firebase
- *      Auth popup so document extraction calls carry a verified Bearer token.
- *   3. Fast Entry to Upload: Routes directly into the Capture / Upload screen.
+ *   1. Instant Value Clarity: Communicates the Digital Warranty Passport flow
+ *      across mobile (360px), tablet, and desktop with zero hard-coded colours.
+ *   2. Fast Entry: Routes directly to Document Upload (`/upload`) or saved
+ *      My Passports (`/passports`), and supports Google Sign-In / Sign-Out.
  * =============================================================================
  */
 
 import React, { useState } from 'react';
 import {
   AlertCircle,
-  Camera,
-  ChevronRight,
+  ArrowRight,
+  CreditCard,
   FileCheck2,
+  FileUp,
+  Lock,
   LogIn,
-  LogOut,
   QrCode,
-  ScanLine,
   ShieldCheck,
-  UserCircle2,
+  Sparkles,
 } from 'lucide-react';
+import AppHeader from '../components/AppHeader.jsx';
+import { ICON_STROKE } from '../components/BillBuddyLogo.jsx';
+import HeroIllustration from '../components/HeroIllustration.jsx';
 import { FRONTEND_CONFIG } from '../config.js';
-import BillBuddyLogo from '../components/BillBuddyLogo.jsx';
 import { signInWithGoogle, signOutUser } from '../firebase.js';
 import { logClientCall, logClientError } from '../logger.js';
 
-/**
- * Compute up to two uppercase initials from a Firebase user's name or email.
- *
- * @param {import('firebase/auth').User | null} user - Current Firebase user.
- * @returns {string} One- or two-character initials badge text.
- */
-function getUserInitials(user) {
-  const source = (user?.displayName || user?.email || 'U').trim();
-  const parts = source.split(/[\s@._-]+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  }
-  return source.slice(0, 2).toUpperCase();
-}
+const TRUST_HIGHLIGHTS = [
+  { id: 'gemini', label: 'Gemini reads your bill', Icon: Sparkles },
+  { id: 'private', label: 'Your data stays private', Icon: Lock },
+  { id: 'approve', label: 'You approve every result', Icon: ShieldCheck },
+];
+
+const FLOW_STEP_STYLES = {
+  1: {
+    cardClass: 'bg-step-1-bg border-step-1-border',
+    iconClass: 'text-step-1-icon',
+    Icon: FileUp,
+    description:
+      'Upload the bill. Add the warranty document and serial number photo if available.',
+  },
+  2: {
+    cardClass: 'bg-step-2-bg border-step-2-border',
+    iconClass: 'text-step-2-icon',
+    Icon: CreditCard,
+    description:
+      'Gemini extracts details, you confirm flagged fields, then a QR tag is created.',
+  },
+  3: {
+    cardClass: 'bg-step-3-bg border-step-3-border',
+    iconClass: 'text-step-3-icon',
+    Icon: QrCode,
+    description:
+      'Scan the QR tag, sign in as the owner, describe or photograph the fault.',
+  },
+  4: {
+    cardClass: 'bg-step-4-bg border-step-4-border',
+    iconClass: 'text-step-4-icon',
+    Icon: FileCheck2,
+    description:
+      'Show a verdict with quoted clauses, then the claim draft for you to review.',
+  },
+};
 
 /**
- * Render a clean, friendly consumer-style icon tile for each workflow step.
+ * Home screen component presenting the hero, trust chips, Google Sign-In,
+ * primary Upload Documents CTA, and the four-step BillBuddy AI workflow.
  *
- * @param {string} iconKey - Step icon identifier.
- * @returns {React.ReactElement} Styled icon container.
- */
-function renderStepIconTile(iconKey) {
-  switch (iconKey) {
-    case 'camera':
-      return (
-        <div className="w-11 h-11 rounded-2xl bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center shrink-0">
-          <Camera className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
-        </div>
-      );
-    case 'shield':
-      return (
-        <div className="w-11 h-11 rounded-2xl bg-[#EEF2FF] text-[#4338CA] flex items-center justify-center shrink-0">
-          <ShieldCheck className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
-        </div>
-      );
-    case 'qr':
-      return (
-        <div className="w-11 h-11 rounded-2xl bg-[#ECFEFF] text-[#0E7490] flex items-center justify-center shrink-0">
-          <QrCode className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
-        </div>
-      );
-    default:
-      return (
-        <div className="w-11 h-11 rounded-2xl bg-[#ECFDF5] text-[#047857] flex items-center justify-center shrink-0">
-          <FileCheck2 className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
-        </div>
-      );
-  }
-}
-
-/**
- * Home screen component presenting the centered BillBuddy AI brand lockup,
- * Google Sign-In, concise hero CTA, and the four-step BillBuddy AI workflow.
- *
- * @param {{ user: import('firebase/auth').User | null, authReady: boolean, onNavigateUpload: () => void, onNavigatePassports: () => void }} props
+ * @param {{
+ *   user: import('firebase/auth').User | null,
+ *   authReady: boolean,
+ *   onNavigateUpload: () => void,
+ *   onNavigatePassports: () => void
+ * }} props
  * @returns {React.ReactElement}
  */
 export default function Home({ user, authReady, onNavigateUpload, onNavigatePassports }) {
@@ -132,177 +125,188 @@ export default function Home({ user, authReady, onNavigateUpload, onNavigatePass
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#F5F7FA] text-[#0F172A] flex flex-col">
-      {/* Clean Centered Brand Header */}
-      <header className="w-full bg-white border-b border-[#E2E8F0]">
-        <div className="max-w-3xl mx-auto px-3 sm:px-6 py-3.5 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-          {/* Left balancing spacer so logo + BillBuddy AI sit dead center */}
-          <div aria-hidden="true" />
+    <div className="min-h-screen w-full bb-canvas text-ink flex flex-col">
+      <AppHeader
+        user={user}
+        authReady={authReady}
+        activeRoute="home"
+        onNavigatePassports={onNavigatePassports}
+        onAuthError={setAuthError}
+      />
 
-          {/* Centered App Logo & Bold Wordmark */}
-          <div className="justify-self-center flex items-center gap-2.5 min-w-0">
-            <BillBuddyLogo className="w-9 h-9 sm:w-10 sm:h-10" />
-            <h1 className="font-display text-[21px] sm:text-[26px] font-extrabold leading-none tracking-[-0.03em] text-[#0F172A] whitespace-nowrap select-none">
-              BillBuddy <span className="text-[#1D4ED8]">AI</span>
-            </h1>
-          </div>
-
-          {/* Auth Controls */}
-          <div className="justify-self-end shrink-0">
-            {!authReady ? (
-              <span className="text-[12px] text-[#64748B]">Loading...</span>
-            ) : user ? (
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <div
-                  className="w-8 h-8 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] flex items-center justify-center text-[12px] font-bold shrink-0"
-                  title={user.displayName || user.email || 'Signed-in user'}
-                  aria-label={`Signed in as ${user.displayName || user.email || 'user'}`}
-                >
-                  {getUserInitials(user)}
-                </div>
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  disabled={authBusy}
-                  aria-label="Sign out"
-                  className="inline-flex items-center gap-1.5 min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[12px] font-semibold text-[#475569] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors whitespace-nowrap disabled:opacity-50"
-                >
-                  <LogOut className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
-                  <span className="hidden sm:inline">Sign Out</span>
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={handleSignIn}
-                disabled={authBusy}
-                className="inline-flex items-center gap-1.5 min-h-[38px] px-3 sm:px-3.5 py-1.5 rounded-xl bg-white text-[#0F172A] border border-[#CBD5E1] text-[12px] font-semibold hover:bg-[#F8FAFC] transition-colors whitespace-nowrap disabled:opacity-50"
-              >
-                <UserCircle2 className="w-4 h-4 text-[#1D4ED8]" strokeWidth={2} aria-hidden="true" />
-                <span>{authBusy ? 'Signing in...' : 'Sign in'}</span>
-              </button>
-            )}
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6">
+      <main className="bb-page-enter flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 lg:pt-16 pb-12 flex flex-col gap-12 sm:gap-16">
         {/* Auth Error Banner */}
         {authError && (
           <div
             role="alert"
-            className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#FEF2F2] text-[#7F1D1D] border border-[#FCA5A5]"
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-slot bg-error-soft text-error border border-error-border"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <AlertCircle className="w-5 h-5 shrink-0 text-[#DC2626]" strokeWidth={2} aria-hidden="true" />
-              <p className="text-[13px] font-medium">{authError}</p>
+              <AlertCircle className="w-5 h-5 shrink-0" strokeWidth={ICON_STROKE} aria-hidden="true" />
+              <p className="text-[14px] font-medium">{authError}</p>
             </div>
             <button
               type="button"
               onClick={handleSignIn}
-              className="shrink-0 min-h-[34px] px-3 py-1 rounded-lg bg-[#DC2626] text-white text-[12px] font-semibold hover:opacity-90"
+              className="bb-interactive shrink-0 min-h-[44px] px-4 rounded-btn bg-error text-on-error text-[13px] font-semibold hover:opacity-95"
             >
               Retry
             </button>
           </div>
         )}
 
-        {/* Friendly Hero Card */}
-        <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 flex flex-col items-center text-center gap-4 shadow-2xs">
-          <div className="flex flex-col items-center gap-1.5 max-w-md">
-            <h2 className="font-display text-[24px] sm:text-[32px] font-extrabold leading-[1.15] tracking-[-0.025em] text-[#0F172A] text-balance">
-              {FRONTEND_CONFIG.tagline}
-            </h2>
-            <p className="text-[14px] sm:text-[15px] font-medium text-[#475569]">
-              {FRONTEND_CONFIG.heroHint}
+        {/* Split Hero Section */}
+        <section className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] items-center gap-10 lg:gap-12">
+          <div className="flex flex-col items-start gap-5">
+            <h1 className="font-display text-[36px] sm:text-[48px] lg:text-[56px] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink text-balance">
+              Scan the bill.{' '}
+              <span className="bb-hero-gradient-text">Keep the warranty.</span>
+            </h1>
+
+            <p className="text-[16px] sm:text-[18px] leading-[1.55] text-ink-secondary max-w-xl">
+              A Digital Warranty Passport for every product you register.
             </p>
-          </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 pt-1 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={() => {
-                logClientCall('Home.navigateToUpload');
-                onNavigateUpload();
-              }}
-              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-[#1D4ED8] text-white text-[15px] font-semibold hover:bg-[#1E40AF] active:scale-[0.99] transition-all whitespace-nowrap"
-            >
-              <ScanLine className="w-5 h-5" strokeWidth={2.2} aria-hidden="true" />
-              <span>Scan &amp; Upload Bill</span>
-              <ChevronRight className="w-4 h-4 opacity-80" strokeWidth={2.4} aria-hidden="true" />
-            </button>
+            <p className="text-[14px] font-semibold text-primary">
+              No seller partnership. No app installation.
+            </p>
 
-            {user && authReady ? (
+            {user && authReady && (
+              <p className="text-[14px] text-ink-secondary">
+                Signed in as{' '}
+                <strong className="font-semibold text-ink">
+                  {user.displayName || user.email}
+                </strong>
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-3 pt-1 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => {
-                  logClientCall('Home.navigateToPassports');
-                  onNavigatePassports();
+                  logClientCall('Home.navigateToUpload');
+                  onNavigateUpload();
                 }}
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 rounded-xl bg-[#F8FAFC] text-[#0F172A] border border-[#CBD5E1] text-[14px] font-semibold hover:bg-[#F1F5F9] transition-colors whitespace-nowrap"
+                className="bb-interactive bb-btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-btn bg-primary text-on-primary text-[15px] font-semibold hover:bg-primary-hover whitespace-nowrap"
               >
-                <QrCode className="w-4 h-4 text-[#1D4ED8]" strokeWidth={2.2} aria-hidden="true" />
-                <span>My Passports</span>
+                <span>Upload documents</span>
+                <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={ICON_STROKE} aria-hidden="true" />
               </button>
-            ) : !user && authReady ? (
-              <button
-                type="button"
-                onClick={handleSignIn}
-                disabled={authBusy}
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 rounded-xl bg-[#F8FAFC] text-[#0F172A] border border-[#CBD5E1] text-[14px] font-semibold hover:bg-[#F1F5F9] transition-colors whitespace-nowrap disabled:opacity-50"
-              >
-                <LogIn className="w-4 h-4 text-[#1D4ED8]" strokeWidth={2.2} aria-hidden="true" />
-                <span>{authBusy ? 'Signing in...' : 'Sign in with Google'}</span>
-              </button>
-            ) : null}
+
+              {user && authReady ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      logClientCall('Home.navigateToPassports');
+                      onNavigatePassports();
+                    }}
+                    className="bb-interactive flex-1 sm:flex-none inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 rounded-btn bg-surface text-primary border border-border-strong text-[15px] font-semibold hover:bg-surface-mint hover:border-primary-border whitespace-nowrap"
+                  >
+                    <span>My passports</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    disabled={authBusy}
+                    className="bb-interactive inline-flex items-center justify-center min-h-[48px] px-3 text-[14px] font-semibold text-primary hover:text-primary-hover whitespace-nowrap disabled:opacity-50"
+                  >
+                    Sign out
+                  </button>
+                </>
+              ) : !user && authReady ? (
+                <button
+                  type="button"
+                  onClick={handleSignIn}
+                  disabled={authBusy}
+                  className="bb-interactive w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 rounded-btn bg-surface text-primary border border-border-strong text-[15px] font-semibold hover:bg-surface-mint hover:border-primary-border whitespace-nowrap disabled:opacity-50"
+                >
+                  <LogIn className="w-4 h-4 shrink-0" strokeWidth={ICON_STROKE} aria-hidden="true" />
+                  <span>{authBusy ? 'Signing in...' : 'Sign in with Google'}</span>
+                </button>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="w-full flex justify-center lg:justify-end">
+            <HeroIllustration />
           </div>
         </section>
 
-        {/* Clean 4-Step Grid (Consumer App Icon Tiles) */}
-        <section className="flex flex-col gap-3" aria-labelledby="how-it-works-heading">
-          <div className="flex items-center justify-between px-0.5">
-            <h3
+        {/* Three Centered Trust Pills */}
+        <section aria-label="Privacy and accuracy guarantees" className="flex flex-wrap items-center justify-center gap-3">
+          {TRUST_HIGHLIGHTS.map(({ id, label, Icon }) => (
+            <div
+              key={id}
+              className="bb-card-lift inline-flex items-center gap-2 px-4 py-2.5 rounded-pill bg-surface border border-border text-[13.5px] font-semibold text-ink"
+            >
+              <Icon className="w-4 h-4 text-primary-bright shrink-0" strokeWidth={ICON_STROKE} aria-hidden="true" />
+              <span>{label}</span>
+            </div>
+          ))}
+        </section>
+
+        {/* Simple 4-Step Flow */}
+        <section className="flex flex-col items-center gap-8" aria-labelledby="how-it-works-heading">
+          <div className="flex flex-col items-center text-center gap-1.5">
+            <span className="font-mono text-[12px] font-medium tracking-[0.16em] uppercase text-ink-muted">
+              Simple 4-step flow
+            </span>
+            <h2
               id="how-it-works-heading"
-              className="font-headline text-[15px] font-bold text-[#0F172A]"
+              className="font-headline text-[28px] sm:text-[32px] font-extrabold tracking-[-0.025em] text-ink"
             >
               How it works
-            </h3>
-            <span className="text-[12px] font-medium text-[#64748B]">4 easy steps</span>
+            </h2>
           </div>
 
-          <ol className="grid grid-cols-2 gap-3">
-            {FRONTEND_CONFIG.userFlowSteps.map((step) => (
-              <li
-                key={step.number}
-                className="bg-white border border-[#E2E8F0] rounded-2xl p-4 flex flex-col gap-3 shadow-2xs"
-              >
-                <div className="flex items-center justify-between">
-                  {renderStepIconTile(step.icon)}
-                  <span className="text-[12px] font-bold text-[#94A3B8] tabular-nums">
-                    0{step.number}
-                  </span>
-                </div>
-                <div className="flex flex-col gap-0.5 min-w-0">
-                  <h4 className="font-title text-[14px] font-bold text-[#0F172A] truncate">
-                    {step.title}
-                  </h4>
-                  <p className="text-[12px] text-[#64748B] truncate">
-                    {step.hint}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <div className="relative w-full">
+            {/* Horizontal connecting gradient line on desktop */}
+            <div
+              aria-hidden="true"
+              className="hidden lg:block absolute top-5 left-[12.5%] right-[12.5%] h-[1.5px] bb-step-connector"
+            />
+
+            <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-5">
+              {FRONTEND_CONFIG.userFlowSteps.map((step) => {
+                const visual = FLOW_STEP_STYLES[step.number] || FLOW_STEP_STYLES[1];
+                const StepIcon = visual.Icon;
+                return (
+                  <li key={step.number} className="flex flex-col items-center gap-4">
+                    <span
+                      className="bb-step-circle relative z-10 w-10 h-10 rounded-full text-on-primary text-[15px] font-extrabold inline-flex items-center justify-center tabular-nums"
+                      aria-hidden="true"
+                    >
+                      {step.number}
+                    </span>
+
+                    <div
+                      className={`bb-card-lift w-full flex-1 rounded-step border p-6 flex flex-col items-center text-center gap-3 ${visual.cardClass}`}
+                    >
+                      <StepIcon
+                        className={`w-9 h-9 ${visual.iconClass}`}
+                        strokeWidth={ICON_STROKE}
+                        aria-hidden="true"
+                      />
+                      <h3 className="font-title text-[16px] font-bold text-ink">
+                        {step.title}
+                      </h3>
+                      <p className="text-[13.5px] leading-[1.55] text-ink-secondary">
+                        {visual.description}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         </section>
       </main>
 
-      {/* Minimal Footer */}
-      <footer className="w-full border-t border-[#E2E8F0] bg-white">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2 text-[11px] text-[#64748B]">
-          <span className="truncate font-semibold text-[#475569]">{FRONTEND_CONFIG.appName}</span>
-          <span className="truncate">Service centre decides final claim</span>
-        </div>
+      {/* Minimal Centered Footer */}
+      <footer className="w-full py-6 px-4 text-center">
+        <p className="text-[13px] font-semibold text-ink-muted">{FRONTEND_CONFIG.appName}</p>
+        <p className="text-[12px] text-ink-muted mt-1">Service centre decides final claim</p>
       </footer>
     </div>
   );

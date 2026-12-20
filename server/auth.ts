@@ -20,8 +20,8 @@
  */
 
 import crypto from 'node:crypto';
-import { resolveFirebaseProjectId } from './config';
-import { logFunctionCall, logServerError } from './logger';
+import { resolveFirebaseProjectId } from './config.ts';
+import { logFunctionCall, logServerError } from './logger.ts';
 
 export interface AuthenticatedUser {
   uid: string;

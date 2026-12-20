@@ -20,6 +20,7 @@
 
 import React, { Component, useEffect, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
+import { ICON_STROKE } from './components/BillBuddyLogo.jsx';
 import { subscribeToAuth } from './firebase.js';
 import { logClientCall, logClientError } from './logger.js';
 import Home from './pages/Home.jsx';
@@ -51,24 +52,28 @@ class AppErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen w-full bg-[#F5F7FA] text-[#0F172A] flex flex-col items-center justify-center p-6 text-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#FEF2F2] text-[#DC2626] flex items-center justify-center">
-            <AlertCircle className="w-6 h-6" strokeWidth={2} aria-hidden="true" />
+        <div className="min-h-screen w-full bb-canvas text-ink flex flex-col items-center justify-center p-6 text-center">
+          <div className="w-full max-w-md bg-surface border border-border rounded-card shadow-card p-6 sm:p-8 flex flex-col items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-error-soft text-error flex items-center justify-center">
+              <AlertCircle className="w-6 h-6" strokeWidth={ICON_STROKE} aria-hidden="true" />
+            </div>
+            <div className="flex flex-col gap-1">
+              <h1 className="font-headline text-[19px] font-bold text-ink">
+                Unexpected application error
+              </h1>
+              <p className="text-[13.5px] text-ink-secondary">{this.state.message}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                this.setState({ hasError: false, message: '' });
+                window.location.href = '/';
+              }}
+              className="bb-interactive bb-btn-primary min-h-[44px] px-5 rounded-btn bg-primary text-on-primary text-[14px] font-semibold hover:bg-primary-hover"
+            >
+              Retry
+            </button>
           </div>
-          <div className="flex flex-col gap-1 max-w-md">
-            <h1 className="font-headline text-[18px] font-bold">Unexpected application error</h1>
-            <p className="text-[13px] text-[#475569]">{this.state.message}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              this.setState({ hasError: false, message: '' });
-              window.location.href = '/';
-            }}
-            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1D4ED8] text-white text-[14px] font-semibold hover:bg-[#1E40AF]"
-          >
-            Retry
-          </button>
         </div>
       );
     }
@@ -196,14 +201,18 @@ export default function App() {
           filesState={filesState}
           onFilesChange={setFilesState}
           onBackHome={() => navigate('/')}
+          onNavigatePassports={() => navigate('/passports')}
           onExtractionComplete={handleExtractionComplete}
         />
       ) : route.name === 'review' ? (
         <Review
           user={user}
+          authReady={authReady}
           result={extractionResult}
           filesState={filesState}
+          onBackHome={() => navigate('/')}
           onBackUpload={() => navigate('/upload')}
+          onNavigatePassports={() => navigate('/passports')}
           onPassportCreated={handlePassportCreated}
         />
       ) : route.name === 'passports' ? (

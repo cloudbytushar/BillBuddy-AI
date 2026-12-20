@@ -1,73 +1,47 @@
 /**
  * =============================================================================
- * BillBuddy AI — App Brand Logo Component
+ * BillBuddy AI — Brand Logo Mark Component
  * =============================================================================
  * Feature Overview:
- *   Renders the bespoke BillBuddy AI shield-and-receipt app logo with crisp
- *   framing and a resilient inline SVG fallback so the brand mark never breaks
- *   even in offline or restricted network environments.
+ *   Renders the signature BillBuddy AI teal shield-check icon badge with its
+ *   warm amber accent dot, matching the top navigation bar in the reference
+ *   design screenshots. Uses only design tokens and Lucide icons at the shared
+ *   1.75 stroke width (zero hard-coded colour values).
  *
  * Use Cases:
- *   1. Header Brand Lockup: Displays the centered BillBuddy AI logo alongside
- *      the bold wordmark on the Home screen.
- *   2. Zero-Broken-Image Resilience: Gracefully falls back to a matching
- *      custom royal-blue shield-receipt vector emblem if image loading fails.
+ *   1. Global Top Navigation: Anchors the brand identity on Home, Upload,
+ *      Review, My Passports, and Passport Detail screens.
+ *   2. Printable & Focused States: Remains crisp at every viewport width from
+ *      360px mobile to wide desktop displays.
  * =============================================================================
  */
 
-import React, { useState } from 'react';
-import billBuddyLogoSrc from '../assets/billbuddy-logo.jpg';
+import React from 'react';
+import { ShieldCheck } from 'lucide-react';
+
+export const ICON_STROKE = 1.75;
 
 /**
- * Render the BillBuddy AI brand logo image with a matching SVG fallback.
+ * Render the BillBuddy AI icon badge with optional wordmark.
  *
- * @param {{ className?: string }} props - Optional sizing/container Tailwind classes.
- * @returns {React.ReactElement} Crisp framed brand logo element.
+ * @param {{ showWordmark?: boolean, className?: string }} props
+ * @returns {React.ReactElement}
  */
-export default function BillBuddyLogo({ className = 'w-9 h-9 sm:w-10 sm:h-10' }) {
-  const [imageFailed, setImageFailed] = useState(false);
-
+export default function BillBuddyLogo({ showWordmark = true, className = '' }) {
   return (
-    <div
-      className={`${className} rounded-xl bg-white border border-[#DBEAFE] shadow-xs overflow-hidden flex items-center justify-center shrink-0`}
-    >
-      {!imageFailed ? (
-        <img
-          src={billBuddyLogoSrc}
-          alt="BillBuddy AI logo"
-          referrerPolicy="no-referrer"
-          onError={() => setImageFailed(true)}
-          className="w-full h-full object-cover scale-[1.12]"
+    <span className={`inline-flex items-center gap-2.5 select-none ${className}`}>
+      <span className="relative inline-flex items-center justify-center w-9 h-9 rounded-xl bg-primary-bright text-on-primary shadow-chip shrink-0">
+        <ShieldCheck className="w-5 h-5" strokeWidth={ICON_STROKE} aria-hidden="true" />
+        <span
+          aria-hidden="true"
+          className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-accent-bright ring-1 ring-on-primary"
         />
-      ) : (
-        <svg
-          viewBox="0 0 40 40"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="w-7 h-7"
-          role="img"
-          aria-label="BillBuddy AI logo"
-        >
-          <path
-            d="M20 4L33 9.5V19.5C33 27.5 27.4 33.8 20 36C12.6 33.8 7 27.5 7 19.5V9.5L20 4Z"
-            stroke="#1D4ED8"
-            strokeWidth="2.8"
-            strokeLinejoin="round"
-            fill="#EFF6FF"
-          />
-          <path
-            d="M14.5 14H25.5V26L23 24.3L20 26L17 24.3L14.5 26V14Z"
-            fill="#1D4ED8"
-          />
-          <path
-            d="M16.5 19.8L19.1 22.3L27.5 13.5"
-            stroke="#FFFFFF"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+      </span>
+      {showWordmark && (
+        <span className="font-display text-[19px] sm:text-[20px] font-extrabold leading-none tracking-[-0.03em] text-ink whitespace-nowrap">
+          BillBuddy <span className="text-primary">AI</span>
+        </span>
       )}
-    </div>
+    </span>
   );
 }

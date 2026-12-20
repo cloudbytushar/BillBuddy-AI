@@ -1,83 +1,274 @@
 /**
  * =============================================================================
- * BillBuddy AI — Global Styles & Design Tokens (Stitch-Aligned Mobile-First)
+ * BillBuddy AI — Centralized Design Tokens & Motion System
  * =============================================================================
  * Feature Overview:
- *   Defines typography families (Archivo, Commissioner, Spline Sans Mono),
- *   semantic color tokens matching the BillBuddy AI Stitch specifications,
- *   Material Symbols Outlined sizing, and clean mobile-first responsive rules
- *   with zero animation libraries or bloated UI frameworks.
+ *   Single source of truth for the entire visual design system of BillBuddy AI:
+ *   Scan to Claim, extracted directly from the reference design screenshots.
+ *   Defines all colour tokens, typography scales, border radii, elevation
+ *   shadows, spacing utilities, subtle micro-transitions (150–200ms), page
+ *   fade-in, soft card lift, Gemini skeleton loader shimmer, and full
+ *   `prefers-reduced-motion` accessibility compliance.
  *
  * Use Cases:
- *   1. Visual Fidelity: Reproduces the crisp light-slate canvas (#F8FAFC),
- *      white surface cards (#FFFFFF), primary cobalt (#1D4ED8), semantic
- *      success (#15803D), warning (#B45309), and error (#B91C1C) tones.
- *   2. Accessibility: Ensures high contrast, clear focus-visible outlines,
- *      tabular numerals for dates and counts, and 44px+ touch targets.
+ *   1. Zero Hard-Coded Colours: Every React component consumes Tailwind v4
+ *      `@theme` tokens or CSS custom properties declared here.
+ *   2. Accessible Contrast (WCAG AA >= 4.5:1): Text and solid button tones
+ *      enforce >= 4.5:1 contrast across light surfaces and soft pastel cards.
+ *   3. Subtle Motion with Reduced-Motion Safety: Smooth 180ms hover/press
+ *      transitions, gentle card hover lift, page entry fade, and shimmer
+ *      skeletons that gracefully disable under `prefers-reduced-motion`.
  * =============================================================================
  */
 
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Archivo", sans-serif;
-  --font-headline: "Archivo", sans-serif;
-  --font-title: "Archivo", sans-serif;
-  --font-body: "Commissioner", sans-serif;
-  --font-label: "Commissioner", sans-serif;
-  --font-mono: "Spline Sans Mono", monospace;
+  /* Typography Families */
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-headline: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-title: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-label: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-light-primary: #1D4ED8;
-  --color-light-on-primary: #FFFFFF;
-  --color-light-primary-container: #DBEAFE;
-  --color-light-on-primary-container: #1E3A8A;
+  /* Core Canvas & Surfaces */
+  --color-bg: #FAFDFD;
+  --color-bg-mint: #E6F7F5;
+  --color-bg-peach: #FFF2E6;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #F7FAFA;
+  --color-surface-mint: #F3FBFA;
+  --color-surface-muted: #EEF4F6;
 
+  /* Brand Primary (Teal) & Accent (Warm Amber) */
+  --color-primary: #0F766E;
+  --color-primary-bright: #0D9488;
+  --color-primary-hover: #115E59;
+  --color-primary-soft: #E6F6F5;
+  --color-primary-border: #B7E4E0;
+  --color-on-primary: #FFFFFF;
+
+  --color-accent: #D97706;
+  --color-accent-bright: #EA580C;
+  --color-accent-soft: #FFF4E5;
+  --color-accent-border: #FBD7A8;
+  --color-accent-text: #9A3412;
+
+  /* Ink & Neutrals (>= 4.5:1 on white and pastel surfaces) */
+  --color-ink: #0B253A;
+  --color-ink-secondary: #4B6372;
+  --color-ink-muted: #536B79;
+  --color-avatar-bg: #647B86;
+  --color-border: #E2ECEC;
+  --color-border-strong: #CBE0E0;
+  --color-progress-track: #E3ECEE;
+
+  /* Semantic Feedback Colours (>= 4.5:1 AA contrast) */
   --color-success: #15803D;
+  --color-success-bright: #16A34A;
+  --color-success-soft: #ECF9F1;
+  --color-success-border: #BBE7CC;
   --color-on-success: #FFFFFF;
-  --color-success-container: #DCFCE7;
-  --color-on-success-container: #14532D;
 
-  --color-warning: #B45309;
-  --color-on-warning: #FFFFFF;
-  --color-warning-container: #FEF3C7;
-  --color-on-warning-container: #78350F;
+  --color-warning: #9A3412;
+  --color-warning-bright: #D97706;
+  --color-warning-soft: #FFF5E6;
+  --color-warning-border: #FAD6A5;
 
-  --color-light-error: #B91C1C;
-  --color-light-on-error: #FFFFFF;
-  --color-light-error-container: #FEE2E2;
-  --color-light-on-error-container: #7F1D1D;
+  --color-error: #B42318;
+  --color-error-bright: #DC2626;
+  --color-error-soft: #FEF1F2;
+  --color-error-border: #F9C6CC;
+  --color-on-error: #FFFFFF;
 
-  --color-light-surface: #F8FAFC;
-  --color-light-surface-container-lowest: #FFFFFF;
-  --color-light-surface-container-low: #F1F5F9;
-  --color-light-surface-container: #E2E8F0;
-  --color-light-on-surface: #0F172A;
-  --color-light-on-surface-variant: #475569;
-  --color-light-outline: #64748B;
-  --color-light-outline-variant: #CBD5E1;
+  /* 4-Step Pastel Flow Surfaces */
+  --color-step-1-bg: #EBF8F8;
+  --color-step-1-border: #CBEAEA;
+  --color-step-1-icon: #0F766E;
+
+  --color-step-2-bg: #FFF6EB;
+  --color-step-2-border: #FCE3C2;
+  --color-step-2-icon: #B45309;
+
+  --color-step-3-bg: #FDF0F2;
+  --color-step-3-border: #F8D3DA;
+  --color-step-3-icon: #B42318;
+
+  --color-step-4-bg: #ECF9F1;
+  --color-step-4-border: #C5ECD4;
+  --color-step-4-icon: #15803D;
+
+  /* Radii Scale */
+  --radius-card: 1.5rem;
+  --radius-slot: 1.125rem;
+  --radius-step: 1.25rem;
+  --radius-btn: 0.875rem;
+  --radius-pill: 9999px;
+
+  /* Soft Ambient Shadows */
+  --shadow-card: 0 12px 32px -8px rgba(11, 37, 58, 0.06), 0 2px 6px rgba(11, 37, 58, 0.03);
+  --shadow-card-hover: 0 18px 36px -10px rgba(11, 37, 58, 0.1), 0 4px 10px rgba(11, 37, 58, 0.04);
+  --shadow-chip: 0 4px 14px rgba(11, 37, 58, 0.05);
+  --shadow-primary: 0 10px 22px -6px rgba(15, 118, 110, 0.36);
+  --shadow-primary-hover: 0 14px 26px -6px rgba(15, 118, 110, 0.44);
+  --shadow-float: 0 16px 36px -8px rgba(11, 37, 58, 0.12);
+}
+
+:root {
+  --transition-fast: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --hero-gradient: linear-gradient(92deg, var(--color-primary-bright) 0%, #5B8E4D 48%, var(--color-accent) 100%);
+  --step-badge-gradient: linear-gradient(135deg, var(--color-primary-bright) 0%, var(--color-accent) 100%);
+  --step-connector-gradient: linear-gradient(90deg, var(--color-primary-border) 0%, var(--color-accent-border) 100%);
+  --canvas-gradient:
+    radial-gradient(62% 52% at 8% 12%, var(--color-bg-mint) 0%, transparent 72%),
+    radial-gradient(58% 52% at 94% 14%, var(--color-bg-peach) 0%, transparent 72%),
+    var(--color-bg);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  font-family: "Commissioner", sans-serif;
-  background-color: #F8FAFC;
-  color: #0F172A;
+  font-family: var(--font-body);
+  background: var(--canvas-gradient);
+  background-attachment: fixed;
+  color: var(--color-ink);
   margin: 0;
+  min-height: 100vh;
 }
 
-.material-symbols-outlined {
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  line-height: 1 !important;
-  box-sizing: content-box;
-  overflow: hidden;
-  white-space: nowrap;
-  direction: ltr;
-  vertical-align: middle;
-  font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
-}
-
+/* Global Accessible Focus Ring */
 :focus-visible {
-  outline: 2px solid #1D4ED8;
+  outline: 2px solid var(--color-primary-bright);
   outline-offset: 2px;
+}
+
+/* Ambient Atmospheric Page Shell */
+.bb-canvas {
+  background: var(--canvas-gradient);
+}
+
+/* Hero Headline Gradient Accent ("Keep the warranty.") */
+.bb-hero-gradient-text {
+  background-image: var(--hero-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Numbered Step Circle & Connector */
+.bb-step-circle {
+  background: var(--step-badge-gradient);
+  box-shadow: 0 6px 14px -3px rgba(15, 118, 110, 0.3);
+}
+
+.bb-step-connector {
+  background: var(--step-connector-gradient);
+}
+
+/* Subtle Interactive Transitions (180ms) */
+.bb-interactive {
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.bb-interactive:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Soft Card Lift on Hover */
+.bb-card-lift {
+  box-shadow: var(--shadow-card);
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.bb-card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Primary CTA Elevation */
+.bb-btn-primary {
+  box-shadow: var(--shadow-primary);
+}
+
+.bb-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-primary-hover);
+}
+
+.bb-btn-primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Page Entry Fade-In */
+@keyframes bb-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bb-page-enter {
+  animation: bb-fade-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Skeleton Loader Shimmer while Gemini is working */
+@keyframes bb-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.bb-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-muted) 25%,
+    var(--color-primary-soft) 50%,
+    var(--color-surface-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: bb-shimmer 1.4s ease-in-out infinite;
+}
+
+/* Strict Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .bb-page-enter,
+  .bb-skeleton {
+    animation: none !important;
+  }
+
+  .bb-interactive,
+  .bb-card-lift,
+  .bb-btn-primary {
+    transition: none !important;
+  }
+
+  .bb-card-lift:hover,
+  .bb-btn-primary:hover:not(:disabled),
+  .bb-interactive:active:not(:disabled),
+  .bb-btn-primary:active:not(:disabled) {
+    transform: none !important;
+  }
 }

@@ -1,33 +1,34 @@
 /**
  * =============================================================================
- * BillBuddy AI — My Passports Screen (`/passports`)
+ * BillBuddy AI — My Passports Screen (Restyled to Reference Design)
  * =============================================================================
  * Feature Overview:
  *   Lists all saved Digital Warranty Passports belonging to the signed-in
- *   owner in a clean, consumer-friendly card layout inspired by modern order
- *   history screens. Displays live IST warranty status, expiry date, and one-tap
- *   navigation into each product's scannable QR Passport Detail screen.
+ *   owner inside the signature elevated white container card over the soft
+ *   mint-to-peach ambient canvas. Includes a shimmer skeleton while loading,
+ *   live IST warranty status pills, and soft card lift hover interactions.
+ *   Preserves all existing Firestore list query and auth logic untouched.
  *
  * Use Cases:
- *   1. Passport Library: Gives owners quick access to every registered product
- *      and its QR tag from any device signed in with Google.
- *   2. Fast New Registration: Includes a one-tap Scan & Upload Bill button.
+ *   1. Passport Library: One-tap access to any saved product and scannable QR.
+ *   2. Fast New Registration: Primary teal "Upload documents" action.
  * =============================================================================
  */
 
 import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
-  ArrowLeft,
   CheckCircle2,
+  ChevronLeft,
   ChevronRight,
   Clock,
   HelpCircle,
-  Loader2,
   Plus,
   QrCode,
   ShieldCheck,
 } from 'lucide-react';
+import AppHeader from '../components/AppHeader.jsx';
+import { ICON_STROKE } from '../components/BillBuddyLogo.jsx';
 import { computeLiveStatusFromExpiry } from '../dates.js';
 import { signInWithGoogle } from '../firebase.js';
 import { logClientCall, logClientError } from '../logger.js';
@@ -104,149 +105,168 @@ export default function Passports({
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#F5F7FA] text-[#0F172A] flex flex-col">
-      {/* Top Bar */}
-      <header className="w-full bg-white border-b border-[#E2E8F0]">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <button
-              type="button"
-              onClick={onBackHome}
-              aria-label="Back to Home"
-              className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0] hover:bg-[#F1F5F9] transition-colors shrink-0"
-            >
-              <ArrowLeft className="w-5 h-5" strokeWidth={2.2} aria-hidden="true" />
-            </button>
-            <div className="min-w-0">
-              <h1 className="font-headline text-[16px] font-bold text-[#0F172A] truncate">
-                My Passports
+    <div className="min-h-screen w-full bb-canvas text-ink flex flex-col">
+      <AppHeader
+        user={user}
+        authReady={authReady}
+        activeRoute="passports"
+        onNavigateHome={onBackHome}
+        onNavigatePassports={() => {}}
+        onAuthError={setErrorMessage}
+      />
+
+      <main className="bb-page-enter flex-1 w-full max-w-[780px] mx-auto px-4 sm:px-6 py-6 sm:py-10">
+        <section className="bg-surface border border-border rounded-card shadow-card p-5 sm:p-8 flex flex-col gap-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <button
+                type="button"
+                onClick={onBackHome}
+                className="bb-interactive inline-flex items-center gap-1 min-h-[44px] -ml-2 px-2 rounded-xl text-[13.5px] font-semibold text-primary hover:text-primary-hover"
+              >
+                <ChevronLeft className="w-4 h-4 shrink-0" strokeWidth={ICON_STROKE} aria-hidden="true" />
+                <span>Back to home</span>
+              </button>
+              <h1 className="font-headline text-[24px] sm:text-[26px] font-extrabold tracking-[-0.025em] text-ink">
+                My passports
               </h1>
-              <p className="text-[12px] text-[#64748B] truncate">
+              <p className="text-[13.5px] text-ink-secondary mt-0.5 tabular-nums">
                 {passports.length} {passports.length === 1 ? 'product' : 'products'} saved
               </p>
             </div>
-          </div>
 
-          <button
-            type="button"
-            onClick={onNavigateUpload}
-            className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#1D4ED8] text-white text-[12px] font-semibold hover:bg-[#1E40AF] whitespace-nowrap shrink-0"
-          >
-            <Plus className="w-4 h-4" strokeWidth={2.4} aria-hidden="true" />
-            <span>Add Bill</span>
-          </button>
-        </div>
-      </header>
-
-      <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-5 flex flex-col gap-3.5">
-        {!authReady || loading ? (
-          <div className="flex flex-col items-center justify-center py-16 gap-3">
-            <Loader2 className="w-7 h-7 text-[#1D4ED8] animate-spin" aria-hidden="true" />
-            <p className="text-[13px] text-[#64748B]">Loading passports...</p>
-          </div>
-        ) : !user ? (
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 flex flex-col items-center text-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center">
-              <ShieldCheck className="w-6 h-6" strokeWidth={2} aria-hidden="true" />
-            </div>
-            <div className="flex flex-col gap-1 max-w-xs">
-              <h2 className="font-headline text-[17px] font-bold">Sign in to view passports</h2>
-              <p className="text-[13px] text-[#64748B]">
-                Your Digital Warranty Passports and QR tags are private to your Google account.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={handleSignIn}
-              disabled={authBusy}
-              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1D4ED8] text-white text-[14px] font-semibold hover:bg-[#1E40AF]"
-            >
-              {authBusy ? 'Signing in...' : 'Sign in with Google'}
-            </button>
-          </div>
-        ) : errorMessage ? (
-          <div
-            role="alert"
-            className="flex items-center gap-3 p-4 rounded-2xl bg-[#FEF2F2] text-[#7F1D1D] border border-[#FCA5A5]"
-          >
-            <AlertCircle className="w-5 h-5 shrink-0 text-[#DC2626]" aria-hidden="true" />
-            <p className="text-[13px] font-medium">{errorMessage}</p>
-          </div>
-        ) : passports.length === 0 ? (
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 flex flex-col items-center text-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center">
-              <QrCode className="w-6 h-6" strokeWidth={2} aria-hidden="true" />
-            </div>
-            <div className="flex flex-col gap-1 max-w-xs">
-              <h2 className="font-headline text-[17px] font-bold">No passports yet</h2>
-              <p className="text-[13px] text-[#64748B]">
-                Upload a purchase bill to create your first Digital Warranty Passport and QR tag.
-              </p>
-            </div>
             <button
               type="button"
               onClick={onNavigateUpload}
-              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1D4ED8] text-white text-[14px] font-semibold hover:bg-[#1E40AF]"
+              className="bb-interactive bb-btn-primary inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-btn bg-primary text-on-primary text-[14px] font-semibold hover:bg-primary-hover whitespace-nowrap shrink-0"
             >
-              Scan &amp; Upload Bill
+              <Plus className="w-4 h-4 shrink-0" strokeWidth={ICON_STROKE} aria-hidden="true" />
+              <span>Upload documents</span>
             </button>
           </div>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {passports.map((item) => {
-              const live = computeLiveStatusFromExpiry(item.warrantyExpiry);
-              let StatusIcon = HelpCircle;
-              let statusLabel = 'Unknown';
-              let badgeClass = 'bg-[#F1F5F9] text-[#475569]';
 
-              if (live.warrantyStatus === 'active' && live.daysLeft !== null) {
-                StatusIcon = CheckCircle2;
-                statusLabel = `${live.daysLeft}d left`;
-                badgeClass = 'bg-[#ECFDF5] text-[#047857]';
-              } else if (live.warrantyStatus === 'expired') {
-                StatusIcon = Clock;
-                statusLabel = 'Expired';
-                badgeClass = 'bg-[#FEF2F2] text-[#B91C1C]';
-              }
-
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onOpenPassport(item.id)}
-                  className="w-full text-left bg-white border border-[#E2E8F0] hover:border-[#93C5FD] rounded-2xl p-4 flex items-center justify-between gap-3 transition-colors shadow-2xs"
+          {!authReady || loading ? (
+            <div className="flex flex-col gap-3" role="status" aria-live="polite" aria-label="Loading passports">
+              {[1, 2, 3].map((item) => (
+                <div
+                  key={item}
+                  className="rounded-slot border border-border p-4 flex items-center gap-3.5"
                 >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-11 h-11 rounded-2xl bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center shrink-0">
-                      <QrCode className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-bold text-[#1D4ED8] truncate">
-                        {item.brand || 'Registered Product'}
-                      </p>
-                      <h2 className="font-title text-[15px] font-bold text-[#0F172A] truncate">
-                        {item.productName || 'Unknown Product'}
-                      </h2>
-                      <p className="font-mono text-[11.5px] text-[#64748B] truncate">
-                        Expires {item.warrantyExpiry || 'Unknown'}
-                      </p>
-                    </div>
+                  <div className="w-12 h-12 rounded-2xl bb-skeleton shrink-0" />
+                  <div className="flex-1 flex flex-col gap-2">
+                    <div className="h-3.5 w-24 rounded-pill bb-skeleton" />
+                    <div className="h-4 w-48 rounded-pill bb-skeleton" />
+                    <div className="h-3 w-32 rounded-pill bb-skeleton" />
                   </div>
+                </div>
+              ))}
+            </div>
+          ) : !user ? (
+            <div className="rounded-slot bg-surface-subtle border border-border p-6 flex flex-col items-center text-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-primary-soft text-primary flex items-center justify-center">
+                <ShieldCheck className="w-6 h-6" strokeWidth={ICON_STROKE} aria-hidden="true" />
+              </div>
+              <div className="flex flex-col gap-1 max-w-xs">
+                <h2 className="font-title text-[17px] font-bold text-ink">
+                  Sign in to view passports
+                </h2>
+                <p className="text-[13.5px] text-ink-secondary">
+                  Your Digital Warranty Passports and QR tags are private to your Google account.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleSignIn}
+                disabled={authBusy}
+                className="bb-interactive bb-btn-primary min-h-[46px] px-5 rounded-btn bg-primary text-on-primary text-[14px] font-semibold hover:bg-primary-hover"
+              >
+                {authBusy ? 'Signing in...' : 'Sign in with Google'}
+              </button>
+            </div>
+          ) : errorMessage ? (
+            <div
+              role="alert"
+              className="flex items-center gap-3 p-4 rounded-slot bg-error-soft text-error border border-error-border"
+            >
+              <AlertCircle className="w-5 h-5 shrink-0" strokeWidth={ICON_STROKE} aria-hidden="true" />
+              <p className="text-[13.5px] font-medium">{errorMessage}</p>
+            </div>
+          ) : passports.length === 0 ? (
+            <div className="rounded-slot bg-surface-mint border border-dashed border-primary-bright p-7 flex flex-col items-center text-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-primary-soft text-primary flex items-center justify-center">
+                <QrCode className="w-6 h-6" strokeWidth={ICON_STROKE} aria-hidden="true" />
+              </div>
+              <div className="flex flex-col gap-1 max-w-xs">
+                <h2 className="font-title text-[17px] font-bold text-ink">No passports yet</h2>
+                <p className="text-[13.5px] text-ink-secondary">
+                  Upload a purchase bill to create your first Digital Warranty Passport and QR tag.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onNavigateUpload}
+                className="bb-interactive bb-btn-primary min-h-[46px] px-5 rounded-btn bg-primary text-on-primary text-[14px] font-semibold hover:bg-primary-hover"
+              >
+                Upload documents
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {passports.map((item) => {
+                const live = computeLiveStatusFromExpiry(item.warrantyExpiry);
+                let StatusIcon = HelpCircle;
+                let statusLabel = 'Unknown';
+                let badgeClass = 'bg-surface-muted text-ink-secondary border border-border';
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold tabular-nums ${badgeClass}`}
-                    >
-                      <StatusIcon className="w-3.5 h-3.5" strokeWidth={2.2} aria-hidden="true" />
-                      <span>{statusLabel}</span>
-                    </span>
-                    <ChevronRight className="w-4 h-4 text-[#94A3B8]" strokeWidth={2.2} aria-hidden="true" />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        )}
+                if (live.warrantyStatus === 'active' && live.daysLeft !== null) {
+                  StatusIcon = CheckCircle2;
+                  statusLabel = `${live.daysLeft}d left`;
+                  badgeClass = 'bg-success-soft text-success border border-success-border';
+                } else if (live.warrantyStatus === 'expired') {
+                  StatusIcon = Clock;
+                  statusLabel = 'Expired';
+                  badgeClass = 'bg-error-soft text-error border border-error-border';
+                }
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onOpenPassport(item.id)}
+                    className="bb-card-lift w-full min-h-[76px] text-left bg-surface border border-border hover:border-primary-border rounded-slot p-4 flex items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="w-11 h-11 rounded-2xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                        <QrCode className="w-5 h-5" strokeWidth={ICON_STROKE} aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[12px] font-bold text-primary truncate">
+                          {item.brand || 'Registered Product'}
+                        </p>
+                        <h2 className="font-title text-[15px] font-bold text-ink truncate">
+                          {item.productName || 'Unknown Product'}
+                        </h2>
+                        <p className="font-mono text-[12px] text-ink-muted truncate tabular-nums">
+                          Expires {item.warrantyExpiry || 'Unknown'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-pill text-[11.5px] font-bold tabular-nums ${badgeClass}`}
+                      >
+                        <StatusIcon className="w-3.5 h-3.5" strokeWidth={ICON_STROKE} aria-hidden="true" />
+                        <span>{statusLabel}</span>
+                      </span>
+                      <ChevronRight className="w-4 h-4 text-ink-muted" strokeWidth={ICON_STROKE} aria-hidden="true" />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
       </main>
     </div>
   );

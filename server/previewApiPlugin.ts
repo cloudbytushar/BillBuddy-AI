@@ -24,16 +24,16 @@
 import express from 'express';
 import multer from 'multer';
 import type { Plugin } from 'vite';
-import { verifyFirebaseBearerToken } from './auth';
-import { APP_CONFIG, isGeminiApiKeyConfigured } from './config';
+import { verifyFirebaseBearerToken } from './auth.ts';
+import { APP_CONFIG, isGeminiApiKeyConfigured } from './config.ts';
 import {
   buildValidatedExtractionResponse,
   extractSelectablePdfText,
   validateUploadedBuffer,
   type WarrantyTextSource,
-} from './extraction';
-import { extractDocumentFields, transcribeWarrantyDocument } from './geminiClient';
-import { logFunctionCall, logServerError } from './logger';
+} from './extraction.ts';
+import { extractDocumentFields, transcribeWarrantyDocument } from './geminiClient.ts';
+import { logFunctionCall, logServerError } from './logger.ts';
 
 /**
  * Convert upstream Gemini or server errors into clear, safe user-facing messages
@@ -91,7 +91,7 @@ function mapExtractionError(error: unknown): { status: number; detail: string } 
  *
  * @returns Configured Express router instance.
  */
-function createPreviewApiRouter(): express.Router {
+export function createPreviewApiRouter(): express.Router {
   const router = express.Router();
   const upload = multer({
     storage: multer.memoryStorage(),

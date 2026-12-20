@@ -19,9 +19,9 @@
  */
 
 import { extractText, getDocumentProxy } from 'unpdf';
-import { APP_CONFIG } from './config';
-import { calculateWarrantyFacts, parseIsoCalendarDate } from './dates';
-import { logFunctionCall, logServerError } from './logger';
+import { APP_CONFIG } from './config.ts';
+import { calculateWarrantyFacts, parseIsoCalendarDate } from './dates.ts';
+import { logFunctionCall, logServerError } from './logger.ts';
 
 export type ClauseType = 'covered' | 'excluded' | 'condition';
 export type WarrantyTextSource = 'pdf_text' | 'transcribed' | 'none';

@@ -17,8 +17,8 @@
  * =============================================================================
  */
 
-import { APP_CONFIG } from './config';
-import { logFunctionCall } from './logger';
+import { APP_CONFIG } from './config.ts';
+import { logFunctionCall } from './logger.ts';
 
 export interface WarrantyTimelineFacts {
   warrantyExpiry: string | null;
